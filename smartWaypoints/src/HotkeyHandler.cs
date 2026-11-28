@@ -23,8 +23,6 @@ internal class HotkeyHandler
     {
         try
         {
-            // var (icon, colour) = WaypointDictionary.getConfigOrNull("test");
-            // _api.Logger.Event(String.Format("Test: Icon = {0}, colour = {1}", icon, colour));
             return InnerOnKeyPress();
         }
         catch (Exception e)
@@ -65,22 +63,15 @@ internal class HotkeyHandler
 
     internal string CreateWaypointCommandForEntity(EntitySelection selection)
     {
+        var name = cleanQuotations(selection.Entity.GetName());
         var x = selection.Position.X.ToString(CultureInfo.InvariantCulture);
         var y = selection.Position.Y.ToString(CultureInfo.InvariantCulture);
         var z = selection.Position.Z.ToString(CultureInfo.InvariantCulture);
         var pinned = false;
-        // var (name, icon, color) = EntityToWaypoint.GetNameIconAndColor(selection);
 
-        // (selection.Entity.GetName(), "circle", VectorRgb.FromHexRgb(0xFFFFFF)
+        var (icon, colour) = WaypointDictionary.getConfigOrDefault(name);
 
-        var name = cleanQuotations(selection.Entity.GetName());
-        // var icon = "circle";
-        // var color = VectorRgb.FromHexRgb(0xFFFFFF);
-        var (icon, colour) = WaypointDictionary.getConfigOrNull(name);
-
-        // return $"/waypoint addati {icon} ={x} ={y} ={z} {pinned} #{color.ToArgbHexString()} \"{name}\"";
-
-        return $"/waypoint addati {icon} ={x} ={y} ={z} {pinned} colour \"{name}\"";
+        return $"/waypoint addati {icon} ={x} ={y} ={z} {pinned} {colour} \"{name}\"";
     }
 
     internal string CreateWaypointCommandForBlock(BlockSelection selection)
@@ -90,14 +81,9 @@ internal class HotkeyHandler
         var y = selection.Position.Y.ToString(CultureInfo.InvariantCulture);
         var z = selection.Position.Z.ToString(CultureInfo.InvariantCulture);
         var pinned = false;
-        // var (icon, color) = BlockToWaypoint.GetIconAndColor(_api, selection);
 
-        // var icon = "circle";
-        // var color = VectorRgb.FromHexRgb(0xFFFFFF);
+        var (icon, colour) = WaypointDictionary.getConfigOrDefault(name);
 
-        var (icon, colour) = WaypointDictionary.getConfigOrNull(name);
-
-        // return $"/waypoint addati {icon} ={x} ={y} ={z} {pinned} #{color.ToArgbHexString()} \"{name}\"";
         return $"/waypoint addati {icon} ={x} ={y} ={z} {pinned} {colour} \"{name}\"";
     }
 

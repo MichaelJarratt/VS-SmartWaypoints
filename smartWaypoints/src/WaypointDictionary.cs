@@ -32,7 +32,7 @@ public class WaypointDictionary
         instance.waypointConfig[name] = (icon, colour);
     }
 
-    public static (string icon, string colour) getConfigOrNull(string name)
+    public static (string icon, string colour) getConfigOrDefault(string name)
     {
         var (icon, colour) = instance.waypointConfig.GetValueOrDefault(name);
 
