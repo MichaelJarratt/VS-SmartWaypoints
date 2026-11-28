@@ -1,0 +1,14 @@
+{
+    "$schema": "https://moddbcdn.vintagestory.at/schema/modinfo.latest.json",
+    "type": "Code",
+    "modid": "smartWaypoints",
+    "name": "SmartWaypoints",
+    "authors": [
+        "TonyBus"
+    ],
+    "description": "Quick waypoints, But now they remember their icons and colours!",
+    "version": "1.0.2",
+    "dependencies": {
+        "game": ""
+    }
+}
