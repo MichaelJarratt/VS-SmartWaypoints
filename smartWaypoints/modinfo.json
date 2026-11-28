@@ -7,7 +7,7 @@
         "TonyBus"
     ],
     "description": "Quick waypoints, But now they remember their icons and colours!",
-    "version": "1.0.2",
+    "version": "1.1.0",
     "dependencies": {
         "game": ""
     }
