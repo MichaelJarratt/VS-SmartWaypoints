@@ -1,5 +1,3 @@
-using System;
-using System.Runtime.CompilerServices;
 using HarmonyLib;
 using Vintagestory.API.Client;
 using Vintagestory.API.MathTools;
@@ -27,9 +25,7 @@ public class EditWaypoint
 
     private void innerHandleSave(string name, string icon, string colour)
     {
-        WaypointDictionary.registerConfig(name, icon, colour);
-        capi.Logger.Event("Handle inner save");
-        capi.ShowChatMessage("WAYPOINT SAVE INTERCEPTED!");
+        WaypointDictionary.getInstance().registerConfig(name, icon, colour);
     }
 }
 

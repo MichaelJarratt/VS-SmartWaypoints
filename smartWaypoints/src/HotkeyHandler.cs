@@ -1,5 +1,6 @@
 using System;
 using System.Globalization;
+using smartWaypoints.src;
 using Vintagestory.API.Client;
 using Vintagestory.API.Common;
 using Vintagestory.API.Config;
@@ -9,14 +10,17 @@ namespace smartWaypoints;
 internal class HotkeyHandler
 {
     private const string HotKeyCode = "quickwaypoint_create";
-    private readonly ICoreClientAPI _api;
+    private readonly ICoreClientAPI capi;
+
+    //help message will only be displayed in the first instance
+    private bool showHelpMessage = true;
 
     public HotkeyHandler(ICoreClientAPI api)
     {
-        _api = api;
+        capi = api;
 
-        _api.Input.RegisterHotKey(HotKeyCode, "Quickly Create a Waypoint", GlKeys.I, HotkeyType.GUIOrOtherControls, altPressed: false, ctrlPressed: false, shiftPressed: false);
-        _api.Input.SetHotKeyHandler(HotKeyCode, OnKeyPress);
+        capi.Input.RegisterHotKey(HotKeyCode, "Quickly Create a Waypoint", GlKeys.I, HotkeyType.GUIOrOtherControls, altPressed: false, ctrlPressed: false, shiftPressed: false);
+        capi.Input.SetHotKeyHandler(HotKeyCode, OnKeyPress);
     }
 
     internal bool OnKeyPress(KeyCombination keyCombination)
@@ -27,7 +31,7 @@ internal class HotkeyHandler
         }
         catch (Exception e)
         {
-            _api.Logger.Error(e);
+            capi.Logger.Error(e);
             return false;
         }
     }
@@ -36,28 +40,28 @@ internal class HotkeyHandler
     {
         if (IsMapDisallowed())
         {
-            _api.Logger.Log(EnumLogType.Debug, "Attempted to make a waypoint, but map is disabled on this server.");
-            _api.ShowChatMessage("QuickWaypoint: map is not allowed.");
+            capi.Logger.Log(EnumLogType.Debug, "Attempted to make a waypoint, but map is disabled on this server.");
+            capi.ShowChatMessage("QuickWaypoint: map is not allowed.");
             return false;
         }
 
-        var currentEntity = _api.World.Player.CurrentEntitySelection;
+        var currentEntity = capi.World.Player.CurrentEntitySelection;
         if (currentEntity != null)
         {
             var command = CreateWaypointCommandForEntity(currentEntity);
-            _api.SendChatMessage(command, GlobalConstants.AllChatGroups);
+            capi.SendChatMessage(command, GlobalConstants.AllChatGroups);
             return true;
         }
 
-        var currentBlock = _api.World.Player.CurrentBlockSelection;
+        var currentBlock = capi.World.Player.CurrentBlockSelection;
         if (currentBlock != null)
         {
             var command = CreateWaypointCommandForBlock(currentBlock);
-            _api.SendChatMessage(command, GlobalConstants.AllChatGroups);
+            capi.SendChatMessage(command, GlobalConstants.AllChatGroups);
             return true;
         }
-        _api.Logger.Log(EnumLogType.Debug, "Attempted to make a waypoint, but nothing was selected.");
-        _api.ShowChatMessage("QuickWaypoint: nothing selected. Try looking at an entity or a block.");
+        capi.Logger.Log(EnumLogType.Debug, "Attempted to make a waypoint, but nothing was selected.");
+        capi.ShowChatMessage("QuickWaypoint: nothing selected. Try looking at an entity or a block.");
         return false;
     }
 
@@ -69,27 +73,40 @@ internal class HotkeyHandler
         var z = selection.Position.Z.ToString(CultureInfo.InvariantCulture);
         var pinned = false;
 
-        var (icon, colour) = WaypointDictionary.getConfigOrDefault(name);
+        var (icon, colour) = WaypointDictionary.getInstance().getConfigOrDefault(name);
+        checkHelpMessage(name, icon, colour);
 
         return $"/waypoint addati {icon} ={x} ={y} ={z} {pinned} {colour} \"{name}\"";
     }
 
     internal string CreateWaypointCommandForBlock(BlockSelection selection)
     {
-        var name = cleanQuotations(selection.Block.GetPlacedBlockName(_api.World, selection.Position));
+        var name = cleanQuotations(selection.Block.GetPlacedBlockName(capi.World, selection.Position));
         var x = selection.Position.X.ToString(CultureInfo.InvariantCulture);
         var y = selection.Position.Y.ToString(CultureInfo.InvariantCulture);
         var z = selection.Position.Z.ToString(CultureInfo.InvariantCulture);
         var pinned = false;
 
-        var (icon, colour) = WaypointDictionary.getConfigOrDefault(name);
+        var (icon, colour) = WaypointDictionary.getInstance().getConfigOrDefault(name);
+        checkHelpMessage(name, icon, colour);
 
         return $"/waypoint addati {icon} ={x} ={y} ={z} {pinned} {colour} \"{name}\"";
     }
 
+    private void checkHelpMessage(string name, string icon, string colour)
+    {
+        if (SmartWaypointConstants.defaultIcon.Equals(icon) && SmartWaypointConstants.defaultColour.Equals(colour) && showHelpMessage)
+        {
+            showHelpMessage = false;
+            capi.ShowChatMessage(String.Format("Block/Entity \"{0}\" dosn't have a smart waypoint configuration yet.", name));
+            capi.ShowChatMessage(String.Format("Edit the waypoint with your chosen icon and colour, and future smart waypoints for \"{0}\" will look the same!", name));
+            capi.ShowChatMessage("This message won't be shown again for the rest of the play session.");
+        }
+    }
+
     private bool IsMapDisallowed()
     {
-        if (!_api.World.Config.GetBool("allowMap", true))
+        if (!capi.World.Config.GetBool("allowMap", true))
         {
             return true;
         }
