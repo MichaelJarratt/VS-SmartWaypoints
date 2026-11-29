@@ -67,7 +67,19 @@ internal class HotkeyHandler
 
     internal string CreateWaypointCommandForEntity(EntitySelection selection)
     {
-        var name = cleanQuotations(selection.Entity.GetName());
+        string name;
+        
+        var code = selection.Entity.Code.FirstPathPart();
+        if (code.StartsWith("trader"))
+        {
+            string path = selection.Entity.Code.Path;
+            string traderType = path.Split("-")[2];
+            name = string.Format("{0} Trader", traderType);
+        }
+        else //Anything other than a trader
+        {
+            name = cleanQuotations(selection.Entity.GetName());   
+        }
         var x = selection.Position.X.ToString(CultureInfo.InvariantCulture);
         var y = selection.Position.Y.ToString(CultureInfo.InvariantCulture);
         var z = selection.Position.Z.ToString(CultureInfo.InvariantCulture);
