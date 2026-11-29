@@ -29,7 +29,8 @@ public class EditWaypoint
     }
 }
 
-//Trigger on GuiDialogEditWaypoint.onSave()
+//Trigger after GuiDialogEditWaypoint.onSave()
+//https://github.com/anegostudios/vsessentialsmod/blob/master/Systems/WorldMap/WaypointLayer/GuiDialogEditWayPoint.cs#L144
 [HarmonyPatch(typeof(GuiDialogEditWayPoint), "onSave")]
 public static class WaypointEditPatch
 {
